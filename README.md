@@ -23,7 +23,7 @@ The goal is a single source of truth for a macOS setup: Determinate provides the
 | Shell (zsh, starship) | Home Manager | Interactive behavior, aliases, prompt |
 | Fonts | Home Manager | Vendored and copied into `~/Library/Fonts` |
 | Git / GPG / SSH | Home Manager | gitego identities, signing key, 1Password SSH agent |
-| CLI app config | Home Manager | tmux, ghostty, gh, jujutsu, television, btop/htop, vale |
+| CLI app config | Home Manager | tmux, ghostty, rex, gh, jujutsu, television, btop/htop, vale |
 | Editors | Home Manager | Neovim, LunarVim, Zed (copy-once seed) |
 | `/etc/hosts` blocklist | `nix-darwin` | Managed block via activation script |
 | macOS defaults / launchd | `nix-darwin` | System preferences and agents |

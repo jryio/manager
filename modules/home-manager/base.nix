@@ -11,6 +11,7 @@
     ./tmux.nix
     ./ghostty.nix
     ./herdr.nix
+    ./rex.nix
     ./omp.nix
     ./github.nix
     ./jujutsu.nix
