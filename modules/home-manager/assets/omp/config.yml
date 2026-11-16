@@ -93,3 +93,5 @@ composer:
   shape: claude
 compaction:
   thresholdTokens: 400000
+title:
+  icons: boring
