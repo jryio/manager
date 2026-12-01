@@ -40,6 +40,7 @@ let
   #  1040  kyutai-tts.zsh          <- speak: Gum interface over Kyutai TTS (MLX)
   #  1050  omp-config.zsh          <- import mutable OMP config into this repo
   #  1060  omp-commit.zsh          <- policy-bound OMP commit wrapper
+  #  1070  inkling.zsh             <- ink: pi on Inkling 2 Mini via LM Studio
   zshInitContent = lib.mkMerge [
     (lib.mkOrder 525 (builtins.readFile ./shell/homebrew.zsh))
     (lib.mkOrder 526 ''
@@ -59,6 +60,7 @@ let
     (lib.mkOrder 1040 (builtins.readFile ./shell/kyutai-tts.zsh))
     (lib.mkOrder 1050 (builtins.readFile ./shell/omp-config.zsh))
     (lib.mkOrder 1060 (builtins.readFile ./shell/omp-commit.zsh))
+    (lib.mkOrder 1070 (builtins.readFile ./shell/inkling.zsh))
   ];
 in
 {

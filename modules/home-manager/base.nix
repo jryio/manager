@@ -22,6 +22,7 @@
     ./editors.nix
     ./zed.nix
     ./ai-tools.nix
+    ./inkling.nix
     ./dock.nix
   ];
 
