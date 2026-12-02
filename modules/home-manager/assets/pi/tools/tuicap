@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# tuicap: drive a TUI in a private tmux server and capture what it draws.
+#   tuicap start NAME COLS ROWS CMD...   start CMD in a fresh session, logging raw output
+#   tuicap keys NAME KEY...              tmux send-keys (Escape, Enter, C-c, i, ...)
+#   tuicap type NAME TEXT                send literal text
+#   tuicap wait NAME REGEX [SECONDS]     wait until the screen matches REGEX
+#   tuicap mark NAME                     start a new raw-output window for 'codes'
+#   tuicap snap NAME OUT                 write OUT.ansi, OUT.txt, OUT.png and print cursor state
+#   tuicap codes NAME                    raw escape codes since the last mark, made readable
+#   tuicap stop NAME
+set -euo pipefail
+
+SOCK=tuicap
+DIR="${TUICAP_DIR:-${TMPDIR:-/tmp}/tuicap}"
+FONT="${TUICAP_FONT:-OperatorMono Nerd Font Mono}"
+mkdir -p "$DIR"
+
+t() { tmux -L "$SOCK" -f /dev/null "$@"; }
+
+cmd=${1:?usage: tuicap start|keys|type|wait|mark|snap|codes|stop NAME ...}
+name=${2:?missing NAME}
+shift 2
+
+case "$cmd" in
+start)
+  cols=$1 rows=$2
+  shift 2
+  t kill-session -t "$name" 2>/dev/null || true
+  t new-session -d -s "$name" -x "$cols" -y "$rows" -e COLORTERM=truecolor -e TERM_PROGRAM=ghostty "$@"
+  t set -g escape-time 0
+  t set -g extended-keys always
+  t set -g extended-keys-format csi-u
+  t set -as terminal-features ',*:RGB'
+  : >"$DIR/$name.raw"
+  t pipe-pane -t "$name" -o "cat >>'$DIR/$name.raw'"
+  echo 0 >"$DIR/$name.mark"
+  ;;
+keys) t send-keys -t "$name" "$@" ;;
+type) t send-keys -t "$name" -l "$1" ;;
+wait)
+  re=$1 secs=${2:-30}
+  for ((i = 0; i < secs * 10; i++)); do
+    t capture-pane -t "$name" -p | grep -Eq -- "$re" && exit 0
+    sleep 0.1
+  done
+  echo "tuicap: timed out waiting for /$re/" >&2
+  exit 1
+  ;;
+mark) wc -c <"$DIR/$name.raw" | tr -d ' ' >"$DIR/$name.mark" ;;
+snap)
+  out=$1
+  t capture-pane -t "$name" -p -e -N >"$out.ansi"
+  t capture-pane -t "$name" -p >"$out.txt"
+  # freeze only embeds .ttf files, so render SVG naming an installed font and rasterize it.
+  freeze -x "cat '$out.ansi'" -o "$out.svg" --font.family "$FONT" --font.size 14 \
+    --window=false --padding 10 --margin 0 --border.radius 0 --background '#1d1f21' >/dev/null
+  rsvg-convert -z 2 "$out.svg" -o "$out.png"
+  t display -p -t "$name" 'cursor x=#{cursor_x} y=#{cursor_y} visible=#{cursor_flag} shape=#{cursor_shape} pane=#{pane_width}x#{pane_height}'
+  ;;
+codes)
+  tail -c +"$(($(cat "$DIR/$name.mark") + 1))" "$DIR/$name.raw" |
+    perl -pe 's/\e\[(\d) q/<CURSOR-SHAPE $1>/g; s/\e\[\?25([hl])/<CURSOR-VISIBLE $1>/g; s/\e/^[/g'
+  ;;
+stop) t kill-session -t "$name" ;;
+*) echo "tuicap: unknown command $cmd" >&2; exit 2 ;;
+esac

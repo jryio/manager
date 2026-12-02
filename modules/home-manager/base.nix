@@ -23,6 +23,7 @@
     ./zed.nix
     ./ai-tools.nix
     ./inkling.nix
+    ./pi.nix
     ./dock.nix
   ];
 

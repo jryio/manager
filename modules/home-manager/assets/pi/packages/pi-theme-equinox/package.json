@@ -1,0 +1,14 @@
+{
+  "name": "pi-theme-equinox",
+  "version": "0.1.0",
+  "private": true,
+  "description": "oh-my-pi's dark-equinox palette as a pi theme",
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "themes": [
+      "./themes"
+    ]
+  }
+}
