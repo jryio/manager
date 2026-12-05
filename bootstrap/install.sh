@@ -167,20 +167,29 @@ trust_taps() {
       done
 }
 
-# Mac App Store apps (homebrew.masApps) install via mas during the first
-# rebuild, and mas requires an App Store sign-in that cannot be automated.
+# Mac App Store apps (homebrew.masApps) install via mas during the rebuild,
+# and mas needs an App Store sign-in that cannot be automated. Without one,
+# brew bundle fails and aborts the whole activation, so a new host records
+# the answer as `masApps` (flip it to true and re-switch after signing in).
+MAS_READY=0
+
 prompt_app_store_signin() {
   [ "$SKIP_REBUILD" -eq 0 ] || return 0
   [ -t 0 ] || return 0
 
   printf 'Mac App Store apps install during the rebuild and need an App Store sign-in.\n' >&2
-  printf 'Press Enter to open the App Store and sign in, or type s to skip: ' >&2
+  printf 'Press Enter to open the App Store and sign in, or type s to skip them for now: ' >&2
   read -r answer || answer=s
   if [ "$answer" != "s" ] && [ "$answer" != "S" ]; then
     open -a "App Store" >/dev/null 2>&1 || true
-    printf 'Press Enter once signed in (or to continue anyway): ' >&2
-    read -r _ || true
+    printf 'Signed in? [y/N] ' >&2
+    read -r signed_in || signed_in=n
+    case "$signed_in" in y|Y|yes) MAS_READY=1 ;; esac
   fi
+}
+
+nix_bool() {
+  if [ "$1" -eq 1 ]; then printf true; else printf false; fi
 }
 
 # Per ADR 16: Home Manager's backupFileExtension does not catch symlinks at
@@ -360,6 +369,8 @@ write_host_file() {
 
   stateVersion = 6;
   homeStateVersion = "25.11";
+
+  masApps = $(nix_bool "$MAS_READY");
 }
 EOF
 
@@ -549,6 +560,7 @@ HOST_DIR="$REPO_ROOT/hosts/$CONFIG_NAME"
 HOST_FILE="$HOST_DIR/default.nix"
 
 if [ ! -f "$HOST_FILE" ]; then
+  prompt_app_store_signin
   write_host_file \
     "$HOST_DIR" \
     "$HOST_FILE" \
@@ -589,7 +601,6 @@ fi
 
 start_prebuild
 install_homebrew
-prompt_app_store_signin
 preclear_dotfile_symlinks
 
 if [ "$SKIP_REBUILD" -eq 0 ]; then
