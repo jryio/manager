@@ -37,11 +37,19 @@ xargs brew info --json=v2 <"$tmp/brews" 2>/dev/null \
 xargs brew info --cask --json=v2 <"$tmp/casks" 2>/dev/null \
   | jq -r '.casks[] | select(.deprecated or .disabled) | "cask \(.full_token): \(if .disabled then "DISABLED" else "deprecated" end) (\(.disable_reason // .deprecation_reason // "no reason"))"' \
   | tee "$tmp/bad-casks"
-for name in $(cat "$tmp/brews"); do
-  brew info --json=v2 "$name" >/dev/null 2>&1 || echo "formula $name: does not resolve"
+# Check names against the published index, not `brew info`: an installed
+# keg keeps answering `brew info` after its formula leaves homebrew-core.
+brew formulae >"$tmp/available-brews"
+brew casks >"$tmp/available-casks"
+# Tap-qualified names resolve from the tap's checkout, which `brew formulae`
+# does not always list.
+grep -v / "$tmp/brews" | grep -vxF -f "$tmp/available-brews" | sed 's/^/formula does not resolve: /' | tee -a "$tmp/bad-brews" || true
+grep -v / "$tmp/casks" | grep -vxF -f "$tmp/available-casks" | sed 's/^/cask does not resolve: /' | tee -a "$tmp/bad-casks" || true
+for name in $(grep / "$tmp/brews"); do
+  brew info --formula "$name" >/dev/null 2>&1 || echo "formula does not resolve: $name"
 done | tee -a "$tmp/bad-brews"
-for name in $(cat "$tmp/casks"); do
-  brew info --cask --json=v2 "$name" >/dev/null 2>&1 || echo "cask $name: does not resolve"
+for name in $(grep / "$tmp/casks"); do
+  brew info --cask "$name" >/dev/null 2>&1 || echo "cask does not resolve: $name"
 done | tee -a "$tmp/bad-casks"
 if grep -q -e DISABLED -e "does not resolve" "$tmp/bad-brews" "$tmp/bad-casks"; then status=1; fi
 

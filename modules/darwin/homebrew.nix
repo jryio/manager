@@ -36,7 +36,6 @@
       "avro-tools"
       "awk"
       "ast-grep"
-      "azure-cli"
       "awscli"
       "bat"
       "beads" # issue tracker CLI (bd); replaces the deprecated steveyegge/beads/bd
@@ -162,6 +161,7 @@
 
     casks = [
       "1password-cli"
+      "azure-cli" # moved from homebrew-core to a cask in 2026
       # AI tools: binaries/apps only. Their local state (~/.claude, ~/.claude.json,
       # ~/.codex, ~/Library/Application Support/Claude|Codex) is intentionally
       # unmanaged -- these files change too often to declare.
