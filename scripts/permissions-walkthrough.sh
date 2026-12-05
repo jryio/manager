@@ -36,22 +36,22 @@ add() {
 add "App Management" \
   "$SETTINGS_SECURITY?Privacy_AppBundles" \
   "Lets the terminal update app bundles. Needed so darwin-rebuild / Home Manager activation and brew upgrades can touch /Applications without per-app prompts." \
-  "Ghostty, Alacritty (whichever terminal runs the rebuilds)"
+  "Ghostty, Rex (whichever terminal runs the rebuilds)"
 
 add "Full Disk Access" \
   "$SETTINGS_SECURITY?Privacy_AllFiles" \
   "Terminals need this to manage dotfiles under ~/Library and read protected paths during switches; backup and disk tools need it to do their job." \
-  "Ghostty, Alacritty, Zed, Claude, Conductor, Backblaze, DaisyDisk, Hazel"
+  "Ghostty, Rex, Zed, Claude, Conductor, Backblaze, DaisyDisk, Hazel"
 
 add "Accessibility" \
   "$SETTINGS_SECURITY?Privacy_Accessibility" \
   "Window managers, launchers, and input helpers control the UI through the accessibility API." \
-  "1Password, Raycast, Rectangle, Moom, Bartender, Amphetamine, MacWhisper, KeyboardCleanTool, MonitorControl, BetterDisplay, Dropbox, Logi Options+, Rocket, Cap"
+  "1Password, Raycast, Rectangle, Moom, Bartender, Amphetamine, Hex, MacWhisper, KeyboardCleanTool, MonitorControl, BetterDisplay, Dropbox, Logi Options+, OpenLogi, Rocket, Cap"
 
 add "Input Monitoring" \
   "$SETTINGS_SECURITY?Privacy_ListenEvent" \
   "Device managers watch raw keyboard/mouse events." \
-  "Logi Options+"
+  "Hex, Logi Options+, OpenLogi"
 
 add "Screen & System Audio Recording" \
   "$SETTINGS_SECURITY?Privacy_ScreenCapture" \
@@ -61,12 +61,12 @@ add "Screen & System Audio Recording" \
 add "Automation (Apple Events)" \
   "$SETTINGS_SECURITY?Privacy_Automation" \
   "Apps scripting other apps. This pane fills in as apps make their first request — approve the prompts when they appear; nothing to pre-enable." \
-  "Ghostty, Raycast, Conductor, Things3, Shortery, Fantastical"
+  "Ghostty, Raycast, Conductor, Shortery, Fantastical"
 
 add "Files and Folders" \
   "$SETTINGS_SECURITY?Privacy_FilesAndFolders" \
   "Per-folder (Desktop/Documents/Downloads) grants. Populates on first access — approve prompts as they appear." \
-  "Zed, Ghostty, Alacritty, Claude Code, Dropbox, Hazel, Raycast, TablePlus, Xcode"
+  "Zed, Ghostty, Rex, Claude Code, Dropbox, Hazel, Raycast, TablePlus, Xcode"
 
 add "Camera" \
   "$SETTINGS_SECURITY?Privacy_Camera" \
@@ -76,7 +76,7 @@ add "Camera" \
 add "Microphone" \
   "$SETTINGS_SECURITY?Privacy_Microphone" \
   "Call, dictation, and recording apps." \
-  "Zoom, Slack, Discord, Google Chrome, Firefox, Signal, Claude, MacWhisper, CleanShot X, Notion, Gather, Cap"
+  "Zoom, Slack, Discord, Google Chrome, Firefox, Signal, Claude, ChatGPT, Hex, MacWhisper, CleanShot X, Notion, Gather, Cap"
 
 add "Calendars" \
   "$SETTINGS_SECURITY?Privacy_Calendars" \
@@ -91,12 +91,12 @@ add "Contacts" \
 add "Reminders" \
   "$SETTINGS_SECURITY?Privacy_Reminders" \
   "Task managers importing from Reminders." \
-  "Things3, Fantastical"
+  "TickTick, Fantastical"
 
 add "Photos" \
   "$SETTINGS_SECURITY?Privacy_Photos" \
   "Apps reading the Photos library." \
-  "Day One, Darkroom, Google Chrome, Firefox, Notion, Geotag Photos Pro"
+  "Photomator, Adobe Lightroom, Google Chrome, Firefox, Notion, Geotag Photos Pro"
 
 add "Bluetooth" \
   "$SETTINGS_SECURITY?Privacy_Bluetooth" \
@@ -106,12 +106,12 @@ add "Bluetooth" \
 add "Location Services" \
   "$SETTINGS_SECURITY?Privacy_LocationServices" \
   "System apps plus geotagging tools." \
-  "Maps, Find My, Weather, GeoTagster"
+  "Maps, Find My, Weather"
 
 add "Notifications" \
   "x-apple.systempreferences:com.apple.Notifications-Settings.extension" \
   "Not TCC, but worth a pass: allow/deny per app while everything is freshly installed." \
-  "Messages, Slack, Signal, Zulip, HEY, Things3, Fantastical, Gitify, 1Password"
+  "Messages, Slack, Signal, Zulip, HEY, TickTick, Fantastical, Linear, Gitify, 1Password"
 
 add "Login Items & Extensions" \
   "x-apple.systempreferences:com.apple.LoginItems-Settings.extension" \
