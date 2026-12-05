@@ -17,14 +17,14 @@ Three places a credential can live, best first:
 | Consumer | Where the credential lives | Status | Next step |
 | --- | --- | --- | --- |
 | git SSH + commit signing | 1Password SSH agent | done | — |
-| GPG signing key | `~/.gnupg`; backup is the 1Password document "GPG signing key" | done on AVA | create the backup once: `gpg --export-secret-keys --armor 715CED2327899E28 \| op document create - --title "GPG signing key" --file-name gpg-715CED2327899E28.asc`; `./install` restores it on new machines |
+| GPG signing key | `~/.gnupg`; backup is the 1Password document "GPG signing key" (Private vault) | done | backed up 2026-12-05 and verified (`op document get \| gpg --show-keys` lists 715CED2327899E28); `./install` restores it on new machines |
 | `gh` | macOS keychain (`hosts.yml` has no token) | done | — |
 | `docker` | macOS keychain (`credsStore = osxkeychain`, no inline auths) | done | — |
 | `hey` | macOS keychain | done | — |
 | `gcloud`/`gsutil` | gcloud credential DB; `~/.boto` holds no secret keys | login cache | re-login on a new machine |
 | `az` | MSAL token cache in `~/.azure` | login cache | re-login on a new machine |
-| `doctl` | plaintext `access-token` in `~/Library/Application Support/doctl/config.yaml` (2024) | **move** | `op plugin init doctl`, then delete the token line |
-| `flyctl` | plaintext `access_token` in `~/.fly/config.yml` | **move** | `op plugin init flyctl` |
+| `doctl` | none (the 2024 plaintext token returned 401 and was blanked 2026-12-05) | done | on next use: `op plugin init doctl` with the "DigitalOcean" item, never `doctl auth init` |
+| `flyctl` | none (the plaintext token no longer authenticated and was blanked 2026-12-05) | done | on next use: `op plugin init flyctl` with the "Fly.io" item |
 | `vault` | `~/.vault-token` (short-lived, from `vault login`) | login cache | optional `op plugin init vault` |
 | `kubectl` | one inline token in `~/.kube/config` | login cache | prefer exec-based auth (`aws eks`/`doctl`) per cluster |
 | `heroku`, `stripe` | no credential on disk | — | `op plugin init heroku` / `stripe` when next used |
