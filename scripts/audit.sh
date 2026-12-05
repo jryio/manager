@@ -61,8 +61,7 @@ if grep -q -e DISABLED -e "does not resolve" "$tmp/bad-brews" "$tmp/bad-casks"; 
 nix_managed="btop gh git htop jj television tmux vale"
 # Installed on purpose but not declared, because a fresh machine cannot or
 # should not get them. Keep the reason next to each name.
-# postgresql@14: disabled upstream; AVA's legacy cluster needs its binary.
-retained="postgresql@14"
+retained=""
 # markedit: current cask requires macOS 26. alacritty (disabled),
 # codex-app (discontinued) and the powershell cask (deleted; the formula
 # provides pwsh) are dead upstream but still installed on AVA.

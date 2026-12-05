@@ -149,9 +149,8 @@ in
       "pipx"
       "poppler"
       "portaudio"
-      # postgresql@14 is disabled upstream; @17 is the supported line. AVA keeps
-      # its @14 keg undeclared (scripts/audit.sh "retained") because the 41 GB
-      # legacy cluster in var/postgresql@14 needs that binary to dump or upgrade.
+      # postgresql@14 is disabled upstream; AVA's databases were migrated to @17
+      # on 2026-12-05 (row counts verified identical).
       "postgresql@17"
       "powershell"
       "pre-commit"
