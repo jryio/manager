@@ -65,7 +65,10 @@ nix_managed="btop gh git htop jj television tmux vale"
 # crush, freeze, pdf-oxide: their taps (charmbracelet, yfedoseev) no longer
 # clone on current Homebrew (invalid formula files upstream, 2026-12).
 retained="postgresql@14 crush freeze pdf-oxide"
-retained_casks="markedit" # current cask requires macOS 26
+# markedit: current cask requires macOS 26. alacritty (disabled),
+# codex-app (discontinued) and the powershell cask (deleted; the formula
+# provides pwsh) are dead upstream but still installed on AVA.
+retained_casks="markedit alacritty codex-app powershell"
 echo
 echo "== drift: brew leaves not declared (Nix-managed tools excluded)"
 short <"$tmp/brews" | sort >"$tmp/brews-short"
