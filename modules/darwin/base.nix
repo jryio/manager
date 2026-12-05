@@ -9,6 +9,7 @@
     ./defaults.nix
     ./launchd.nix
     ./user-picture.nix
+    ./power.nix
   ];
 
   determinateNix.enable = true;
