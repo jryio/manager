@@ -15,6 +15,8 @@ SKIP_LOCK=0
 SKIP_REBUILD=0
 SKIP_HERDR=0
 SKIP_PERMISSIONS=0
+SKIP_1PASSWORD=0
+FORCE_SWITCH=0
 
 usage() {
   cat <<'EOF'
@@ -30,6 +32,8 @@ Options:
   --skip-rebuild        Skip the initial darwin-rebuild switch.
   --skip-herdr          Skip the herdr binary install.
   --skip-permissions    Skip the interactive permissions walkthrough.
+  --skip-1password      Skip the 1Password sign-in and SSH agent check.
+  --force-switch        Switch even when the built system is already active.
   -h, --help            Show this help text.
 EOF
 }
@@ -212,6 +216,86 @@ preclear_etc_for_first_activation() {
   fi
 }
 
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/manager"
+PREBUILD_PID=""
+
+# Build the system closure as the invoking user while Homebrew installs. The
+# root-side switch then finds every path already in the store. path: (not
+# git+file) because root cannot open a user-owned git checkout (libgit2
+# ownership check), and because it also sees the just-generated host file.
+start_prebuild() {
+  [ "$SKIP_REBUILD" -eq 0 ] || return 0
+  mkdir -p "$STATE_DIR"
+  log "Building $CONFIG_NAME in the background (log: $STATE_DIR/prebuild.log)."
+  (
+    run_nix build "path:$REPO_ROOT#darwinConfigurations.$CONFIG_NAME.system" \
+      --out-link "$STATE_DIR/system" >"$STATE_DIR/prebuild.log" 2>&1
+  ) &
+  PREBUILD_PID=$!
+}
+
+wait_prebuild() {
+  [ -n "$PREBUILD_PID" ] || return 0
+  log "Waiting for the background build."
+  if ! wait "$PREBUILD_PID"; then
+    tail -n 40 "$STATE_DIR/prebuild.log" >&2
+    fail "system build failed; full log in $STATE_DIR/prebuild.log"
+  fi
+}
+
+# Same closure already active means activation would only re-apply what is
+# there; --force-switch re-runs it anyway (e.g. after a manual brew uninstall).
+system_is_current() {
+  [ "$FORCE_SWITCH" -eq 0 ] || return 1
+  [ -e "$STATE_DIR/system" ] && [ -e /run/current-system ] || return 1
+  [ "$(readlink -f "$STATE_DIR/system")" = "$(readlink -f /run/current-system)" ]
+}
+
+run_switch() {
+  if system_is_current; then
+    log "$CONFIG_NAME is already the active system; skipping switch (--force-switch to re-run)."
+    return 0
+  fi
+
+  preclear_etc_for_first_activation
+  log "Running darwin-rebuild switch for $CONFIG_NAME."
+  # After the first activation, darwin-rebuild is on PATH and needs no fetch.
+  # -H gives root its own $HOME; without it nix warns "$HOME ... is not owned
+  # by you" and falls back to /var/root anyway.
+  if [ -x /run/current-system/sw/bin/darwin-rebuild ]; then
+    sudo -H /run/current-system/sw/bin/darwin-rebuild switch --flake "path:$REPO_ROOT#$CONFIG_NAME"
+  else
+    sudo -H "$(command -v nix)" --extra-experimental-features "nix-command flakes" \
+      run "$DARWIN_REBUILD_REF" -- switch --flake "path:$REPO_ROOT#$CONFIG_NAME"
+  fi
+}
+
+# Every SSH key, git signing key and CLI secret lives in 1Password. The SSH
+# agent and `op` CLI integration are app settings that cannot be declared, so
+# pause until they are on. Skipped once the agent answers with keys.
+OP_AGENT_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+
+ensure_1password() {
+  [ "$SKIP_1PASSWORD" -eq 0 ] || return 0
+  if [ -S "$OP_AGENT_SOCK" ] && SSH_AUTH_SOCK="$OP_AGENT_SOCK" ssh-add -l >/dev/null 2>&1; then
+    log "1Password SSH agent is serving keys; skipping 1Password setup."
+    return 0
+  fi
+  [ -t 0 ] || { log "Non-interactive session; set up 1Password later."; return 0; }
+  [ -d /Applications/1Password.app ] || { log "1Password.app not installed yet; skipping its setup."; return 0; }
+
+  cat >&2 <<'EOF'
+1Password holds every secret this setup uses (SSH, git signing, API keys).
+In the app that opens now:
+  1. Sign in to my.1password.com.
+  2. Settings > Developer: turn on "Use the SSH agent" and
+     "Integrate with 1Password CLI".
+EOF
+  open -a 1Password >/dev/null 2>&1 || true
+  printf 'Press Enter when done (or to continue anyway): ' >&2
+  read -r _ || true
+}
+
 run_permissions_walkthrough() {
   if [ "$SKIP_PERMISSIONS" -eq 1 ]; then
     log "Skipping permissions walkthrough."
@@ -384,6 +468,14 @@ while [ "$#" -gt 0 ]; do
       SKIP_PERMISSIONS=1
       shift
       ;;
+    --skip-1password)
+      SKIP_1PASSWORD=1
+      shift
+      ;;
+    --force-switch)
+      FORCE_SWITCH=1
+      shift
+      ;;
     --skip-lock)
       SKIP_LOCK=1
       shift
@@ -465,10 +557,6 @@ if [ "$SKIP_INSTALL" -eq 0 ] || [ "$SKIP_LOCK" -eq 0 ] || [ "$SKIP_REBUILD" -eq 
   install_determinate_nix
 fi
 
-install_homebrew
-prompt_app_store_signin
-preclear_dotfile_symlinks
-
 if [ "$SKIP_LOCK" -eq 0 ] || [ "$SKIP_REBUILD" -eq 0 ]; then
   load_nix
 fi
@@ -487,19 +575,21 @@ else
   log "Skipping flake.lock creation."
 fi
 
+start_prebuild
+install_homebrew
+prompt_app_store_signin
+preclear_dotfile_symlinks
+
 if [ "$SKIP_REBUILD" -eq 0 ]; then
   need_cmd sudo
-  NIX_BIN=$(command -v nix)
-
-  preclear_etc_for_first_activation
-
-  log "Running darwin-rebuild for $CONFIG_NAME."
-  # -H gives root its own $HOME; without it nix warns "$HOME ... is not owned
-  # by you" and falls back to /var/root anyway.
-  sudo -H "$NIX_BIN" run "$DARWIN_REBUILD_REF" -- switch --flake "$REPO_ROOT#$CONFIG_NAME"
+  wait_prebuild
+  run_switch
 else
   log "Skipping darwin-rebuild."
 fi
 
 install_herdr
+ensure_1password
 run_permissions_walkthrough
+
+log "Done. scripts/audit.sh reports anything on this machine the repo does not declare."
