@@ -531,8 +531,15 @@ HOME_DIR=${BOOTSTRAP_HOME:-$HOME}
 HOST_NAME=$(read_scutil HostName)
 LOCAL_HOST_NAME=$(read_scutil LocalHostName)
 COMPUTER_NAME=$(read_scutil ComputerName)
-FULL_NAME=$(id -F 2>/dev/null || printf '%s' "$USERNAME")
+FULL_NAME=$(id -F "$USERNAME" 2>/dev/null || printf '%s' "$USERNAME")
 
+# An explicit config name is also the machine's name (the rename prompt is
+# skipped in that case), so the next switch applies it.
+if [ -n "$BOOTSTRAP_CONFIG_NAME" ]; then
+  HOST_NAME=$BOOTSTRAP_CONFIG_NAME
+  LOCAL_HOST_NAME=$BOOTSTRAP_CONFIG_NAME
+  COMPUTER_NAME=$BOOTSTRAP_CONFIG_NAME
+fi
 [ -n "$LOCAL_HOST_NAME" ] || LOCAL_HOST_NAME=$(hostname -s)
 [ -n "$HOST_NAME" ] || HOST_NAME=$LOCAL_HOST_NAME
 [ -n "$COMPUTER_NAME" ] || COMPUTER_NAME=$LOCAL_HOST_NAME
