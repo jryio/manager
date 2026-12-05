@@ -6,7 +6,11 @@
 }:
 
 let
-  neovimPkgs = inputs.nixpkgs-neovim.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+  # nixpkgs-unstable: Neovim, plus CLIs whose Homebrew taps stopped cloning.
+  unstablePkgs = import inputs.nixpkgs-neovim {
+    inherit (pkgs.stdenv.hostPlatform) system;
+    config.allowUnfree = true; # crush is FSL-licensed
+  };
   heyPkgs = inputs.hey-cli.packages.${pkgs.stdenv.hostPlatform.system};
 in
 {
@@ -19,7 +23,11 @@ in
     # hey-cli is not in nixpkgs; upstream's flake owns the Go toolchain pin and
     # vendor hash, so it keeps its own nixpkgs rather than following ours.
     heyPkgs.hey
-    neovimPkgs.neovim
+    unstablePkgs.neovim
+    # charmbracelet and yfedoseev taps fail to clone on current Homebrew.
+    unstablePkgs.crush
+    unstablePkgs.charm-freeze
+    unstablePkgs.pdf-oxide
     pkgs.zig_0_15
   ];
 }

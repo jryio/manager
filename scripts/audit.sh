@@ -62,9 +62,7 @@ nix_managed="btop gh git htop jj television tmux vale"
 # Installed on purpose but not declared, because a fresh machine cannot or
 # should not get them. Keep the reason next to each name.
 # postgresql@14: disabled upstream; AVA's legacy cluster needs its binary.
-# crush, freeze, pdf-oxide: their taps (charmbracelet, yfedoseev) no longer
-# clone on current Homebrew (invalid formula files upstream, 2026-12).
-retained="postgresql@14 crush freeze pdf-oxide"
+retained="postgresql@14"
 # markedit: current cask requires macOS 26. alacritty (disabled),
 # codex-app (discontinued) and the powershell cask (deleted; the formula
 # provides pwsh) are dead upstream but still installed on AVA.
