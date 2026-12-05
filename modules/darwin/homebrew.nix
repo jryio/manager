@@ -239,7 +239,6 @@ in
       "choosy"
       "cleanshot"
       "copilot-money"
-      "daisydisk"
       "discord"
       "docker-desktop"
       "dropbox"
@@ -293,6 +292,7 @@ in
       "Color Picker" = 641027709;
       "Craft" = 1487937127;
       "Crypto Pro" = 980888073;
+      "DaisyDisk" = 411643860;
       "Deliveries" = 924726344;
       "Flighty" = 1358823008;
       "Focused Work" = 1523968394;
