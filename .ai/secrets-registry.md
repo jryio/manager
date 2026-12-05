@@ -1,6 +1,6 @@
 # Secrets registry
 
-Source of truth for runtime-secret consumers per ADR 7 / D12. Every entry uses 1Password CLI (`op run --env-file=<template> -- <cmd>`) at runtime — no sops/agenix, no plaintext-on-disk.
+Source of truth for runtime-secret consumers per ADR 7 / D12. All secrets live in 1Password (my.1password.com); `scripts/check.sh` runs gitleaks over the repo's full history so none land in git. Every entry uses 1Password CLI (`op run --env-file=<template> -- <cmd>`) at runtime — no sops/agenix, no plaintext-on-disk.
 
 Status values:
 - MIGRATED — consumer uses `op run` already; env template lives under `modules/home-manager/secrets/<consumer>.env` (or alongside the consumer)

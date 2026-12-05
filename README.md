@@ -40,14 +40,28 @@ From a checkout of this repository, run:
 
 That command:
 
-1. offers to rename the machine (interactive; the name becomes LocalHostName/HostName/ComputerName and the flake config name),
-2. installs Determinate Nix if `nix` is not already present,
-3. creates `hosts/<LocalHostName>/default.nix` if it does not exist and `git add`s it (the flake only sees tracked files),
-4. installs Homebrew if missing and trusts the third-party taps declared in `modules/darwin/homebrew.nix`,
-5. prompts for an App Store sign-in (needed by the MAS apps), clears legacy `~/dotfiles` symlinks, and on the first-ever activation moves the installer-owned `/etc/nix/nix.custom.conf` aside,
-6. creates `flake.lock` if it does not exist,
-7. runs the first `darwin-rebuild switch`,
-8. finishes with `scripts/permissions-walkthrough.sh`, an interactive step-by-step pass over every macOS permission the setup needs (Enter opens the right System Settings pane, `s` skips, `q` quits; `--list` prints the manifest). Skippable with `--skip-permissions`; re-run it anytime.
+1. asks for the sudo password once and keeps it fresh for the whole run,
+2. offers to rename the machine (interactive; the name becomes LocalHostName/HostName/ComputerName and the flake config name),
+3. creates `hosts/<LocalHostName>/default.nix` if it does not exist and `git add`s it,
+4. installs Determinate Nix if `nix` is not already present, and creates `flake.lock` if it does not exist,
+5. starts building the system closure as your user in the background,
+6. meanwhile installs Homebrew if missing and trusts the third-party taps declared in `modules/darwin/homebrew.nix`,
+7. prompts for an App Store sign-in (needed by the MAS apps), clears legacy `~/dotfiles` symlinks, and on the first-ever activation moves the installer-owned `/etc/nix/nix.custom.conf` aside,
+8. waits for the build and runs `darwin-rebuild switch` — skipped when that exact system is already active (`--force-switch` re-runs it),
+9. installs herdr if missing,
+10. opens 1Password until its SSH agent and CLI integration are on — skipped once the agent serves keys,
+11. finishes with `scripts/permissions-walkthrough.sh`, an interactive step-by-step pass over every macOS permission the setup needs (Enter opens the right System Settings pane, `s` skips, `q` quits; `--list` prints the manifest). Skippable with `--skip-permissions`; re-run it anytime.
+
+Every step checks whether its work is already done, so re-running `./install` on a configured machine is fast and safe.
+
+## Checks
+
+- `scripts/check.sh` — the gate before every commit: gitleaks over full history, shell syntax and shellcheck, and an evaluation of every host.
+- `scripts/audit.sh [host]` — read-only drift report: declared Homebrew entries that are deprecated, disabled or gone upstream (exits non-zero for the ones that would break a fresh install), brews/casks/App Store apps installed but not declared and the reverse, and apps in `/Applications` that nothing declares.
+
+## Secrets
+
+Every secret (SSH keys, git signing keys, API tokens) lives in 1Password at my.1password.com, never in this repo or the Nix store. Git signing and SSH go through the 1Password SSH agent; CLIs read tokens at runtime with `op run` / `op read`. `.ai/secrets-registry.md` tracks each consumer.
 
 ## Host Layout
 
