@@ -50,13 +50,15 @@ That command:
 8. waits for the build and runs `darwin-rebuild switch` — skipped when that exact system is already active (`--force-switch` re-runs it),
 9. installs herdr if missing,
 10. opens 1Password until its SSH agent and CLI integration are on — skipped once the agent serves keys,
-11. finishes with `scripts/permissions-walkthrough.sh`, an interactive step-by-step pass over every macOS permission the setup needs (Enter opens the right System Settings pane, `s` skips, `q` quits; `--list` prints the manifest). Skippable with `--skip-permissions`; re-run it anytime.
+11. adds the declared login items that are missing (`scripts/login-items.sh`),
+12. finishes with `scripts/permissions-walkthrough.sh`, an interactive step-by-step pass over every macOS permission the setup needs (Enter opens the right System Settings pane, `s` skips, `q` quits; `--list` prints the manifest). Skippable with `--skip-permissions`; re-run it anytime.
 
 Every step checks whether its work is already done, so re-running `./install` on a configured machine is fast and safe.
 
 ## Checks
 
 - `scripts/check.sh` — the gate before every commit: gitleaks over full history, shell syntax and shellcheck, and an evaluation of every host.
+- `scripts/retire-stale-launchd.sh [--apply]` — lists (or, with `--apply`, backs up and removes) launchd jobs whose executable is gone; run once as the user and once with sudo.
 - `scripts/audit.sh [host]` — read-only drift report: declared Homebrew entries that are deprecated, disabled or gone upstream (exits non-zero for the ones that would break a fresh install), brews/casks/App Store apps installed but not declared and the reverse, and apps in `/Applications` that nothing declares.
 
 ## Secrets

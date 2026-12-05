@@ -296,6 +296,11 @@ EOF
   read -r _ || true
 }
 
+add_login_items() {
+  [ -t 0 ] || { log "Non-interactive session; run scripts/login-items.sh later."; return 0; }
+  bash "$REPO_ROOT/scripts/login-items.sh" || log "WARN: login items incomplete; re-run scripts/login-items.sh"
+}
+
 run_permissions_walkthrough() {
   if [ "$SKIP_PERMISSIONS" -eq 1 ]; then
     log "Skipping permissions walkthrough."
@@ -590,6 +595,7 @@ fi
 
 install_herdr
 ensure_1password
+add_login_items
 run_permissions_walkthrough
 
 log "Done. scripts/audit.sh reports anything on this machine the repo does not declare."
