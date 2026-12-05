@@ -31,10 +31,10 @@ jq -r '.mas | to_entries[] | "\(.value)\t\(.key)"' "$tmp/declared.json" | sort >
 status=0
 
 echo "== ledger health"
-brew info --json=v2 $(cat "$tmp/brews") 2>/dev/null \
+xargs brew info --json=v2 <"$tmp/brews" 2>/dev/null \
   | jq -r '.formulae[] | select(.deprecated or .disabled) | "formula \(.full_name): \(if .disabled then "DISABLED" else "deprecated" end) (\(.disable_reason // .deprecation_reason // "no reason")) \(.deprecation_replacement_formula // .deprecation_replacement_cask // "")"' \
   | tee "$tmp/bad-brews"
-brew info --cask --json=v2 $(cat "$tmp/casks") 2>/dev/null \
+xargs brew info --cask --json=v2 <"$tmp/casks" 2>/dev/null \
   | jq -r '.casks[] | select(.deprecated or .disabled) | "cask \(.full_token): \(if .disabled then "DISABLED" else "deprecated" end) (\(.disable_reason // .deprecation_reason // "no reason"))"' \
   | tee "$tmp/bad-casks"
 for name in $(cat "$tmp/brews"); do
@@ -84,7 +84,7 @@ fi
 
 echo
 echo "== apps not accounted for by a cask or the App Store"
-brew info --cask --json=v2 $(cat "$tmp/casks") 2>/dev/null \
+xargs brew info --cask --json=v2 <"$tmp/casks" 2>/dev/null \
   | jq -r '.casks[].artifacts[] | select(.app) | .app[] | strings' | sort -u >"$tmp/cask-apps"
 for app in /Applications/*.app "$HOME"/Applications/*.app; do
   [ -e "$app" ] || continue
