@@ -310,6 +310,26 @@ add_login_items() {
   bash "$REPO_ROOT/scripts/login-items.sh" || log "WARN: login items incomplete; re-run scripts/login-items.sh"
 }
 
+# The commit-signing key's armored export is a 1Password document; the key
+# id comes from lib/vars.nix so the repo names the key but never holds it.
+GPG_BACKUP_ITEM="GPG signing key"
+
+restore_gpg_key() {
+  key=$(sed -n 's/^ *gpgKey = "\([0-9A-F]*\)";.*/\1/p' "$REPO_ROOT/lib/vars.nix")
+  [ -n "$key" ] || return 0
+  if gpg --list-secret-keys "$key" >/dev/null 2>&1; then
+    log "GPG signing key $key present; skipping restore."
+    return 0
+  fi
+  if [ ! -t 0 ] || ! command -v op >/dev/null 2>&1; then
+    log "GPG signing key $key missing; import it from the 1Password document \"$GPG_BACKUP_ITEM\"."
+    return 0
+  fi
+  log "Restoring GPG signing key $key from 1Password (\"$GPG_BACKUP_ITEM\")."
+  op document get "$GPG_BACKUP_ITEM" | gpg --batch --import \
+    || log "WARN: restore failed; create the document with: gpg --export-secret-keys --armor $key | op document create - --title \"$GPG_BACKUP_ITEM\" --file-name gpg-$key.asc"
+}
+
 run_permissions_walkthrough() {
   if [ "$SKIP_PERMISSIONS" -eq 1 ]; then
     log "Skipping permissions walkthrough."
@@ -617,6 +637,7 @@ fi
 
 install_herdr
 ensure_1password
+restore_gpg_key
 add_login_items
 run_permissions_walkthrough
 

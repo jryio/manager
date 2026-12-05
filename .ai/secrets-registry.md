@@ -17,7 +17,7 @@ Three places a credential can live, best first:
 | Consumer | Where the credential lives | Status | Next step |
 | --- | --- | --- | --- |
 | git SSH + commit signing | 1Password SSH agent | done | — |
-| GPG signing key | `~/.gnupg` | done | keep an armored backup of 715CED2327899E28 as a 1Password document |
+| GPG signing key | `~/.gnupg`; backup is the 1Password document "GPG signing key" | done on AVA | create the backup once: `gpg --export-secret-keys --armor 715CED2327899E28 \| op document create - --title "GPG signing key" --file-name gpg-715CED2327899E28.asc`; `./install` restores it on new machines |
 | `gh` | macOS keychain (`hosts.yml` has no token) | done | — |
 | `docker` | macOS keychain (`credsStore = osxkeychain`, no inline auths) | done | — |
 | `hey` | macOS keychain | done | — |

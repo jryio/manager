@@ -49,7 +49,7 @@ That command:
 7. prompts for an App Store sign-in (needed by the MAS apps), clears legacy `~/dotfiles` symlinks, and on the first-ever activation moves the installer-owned `/etc/nix/nix.custom.conf` aside,
 8. waits for the build and runs `darwin-rebuild switch` — skipped when that exact system is already active (`--force-switch` re-runs it),
 9. installs herdr if missing,
-10. opens 1Password until its SSH agent and CLI integration are on — skipped once the agent serves keys,
+10. opens 1Password until its SSH agent and CLI integration are on — skipped once the agent serves keys — then restores the GPG signing key from the 1Password document "GPG signing key" if it is missing,
 11. adds the declared login items that are missing (`scripts/login-items.sh`),
 12. finishes with `scripts/permissions-walkthrough.sh`, an interactive step-by-step pass over every macOS permission the setup needs (Enter opens the right System Settings pane, `s` skips, `q` quits; `--list` prints the manifest). Skippable with `--skip-permissions`; re-run it anytime.
 
@@ -59,6 +59,7 @@ Every step checks whether its work is already done, so re-running `./install` on
 
 - `scripts/check.sh` — the gate before every commit: gitleaks over full history, shell syntax and shellcheck, and an evaluation of every host.
 - `scripts/retire-stale-launchd.sh [--apply]` — lists (or, with `--apply`, backs up and removes) launchd jobs whose executable is gone; run once as the user and once with sudo.
+- `scripts/test-fresh-vm.sh` — runs `./install` unattended in a clean macOS VM (Tart) and checks the result; last run 2026-12-05 on macOS 15.7: full install in ~18 min, every Homebrew entry installed.
 - `scripts/audit.sh [host]` — read-only drift report: declared Homebrew entries that are deprecated, disabled or gone upstream (exits non-zero for the ones that would break a fresh install), brews/casks/App Store apps installed but not declared and the reverse, and apps in `/Applications` that nothing declares.
 
 ## Secrets
