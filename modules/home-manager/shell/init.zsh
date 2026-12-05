@@ -85,6 +85,13 @@ elif [[ "${GPG_TTY-}" != /dev/* ]]; then
 fi
 unset gpg_tty
 
+# 1Password Shell Plugins (`op plugin init doctl`, ...) keep CLI tokens in
+# 1Password instead of plaintext config files; the generated file holds only
+# aliases, never secrets.
+if [[ -r "$HOME/.config/op/plugins.sh" ]]; then
+  source "$HOME/.config/op/plugins.sh"
+fi
+
 if [[ -r "$HOME/.config/links/zsh-local" ]]; then
   source "$HOME/.config/links/zsh-local"
 fi
