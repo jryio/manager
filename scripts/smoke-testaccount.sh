@@ -17,7 +17,7 @@
 #   - SSH agent via 1Password (D10, D18)
 #   - GPG signing-only (D10)
 #   - Vendored fonts (D11)
-#   - /etc/hosts facebook block (D26)
+#   - /etc/hosts managed blocklist (D26)
 #   - Dark Mode + intentional defaults (D16)
 #   - Brew leaves sanity (D2, D3, D5)
 #   - starship prompt (shell-prompt-migration-2026-05-20)
@@ -159,9 +159,10 @@ else
   skip_check "gitego list" "gitego not found (Go binary; install via go install)"
 fi
 
-printf '\n=== /etc/hosts facebook block [D26] ===\n'
-expect_zero_exit "/etc/hosts blocks facebook.com via 0.0.0.0" \
-  "grep -E '^0\\.0\\.0\\.0[[:space:]].*facebook\\.com' /etc/hosts"
+printf '\n=== /etc/hosts managed blocklist [D26] ===\n'
+# facebook-family hosts left the blocklist 2026-08-07; Instagram stays blocked.
+expect_zero_exit "/etc/hosts blocks instagram.com via 0.0.0.0" \
+  "grep -E '^0\\.0\\.0\\.0[[:space:]].*instagram\\.com' /etc/hosts"
 
 printf '\n=== macOS defaults [D16] ===\n'
 # Dark Mode is set by writing AppleInterfaceStyle=Dark; Light Mode leaves the
