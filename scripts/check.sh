@@ -13,7 +13,7 @@ step() { printf '\n== %s\n' "$*"; }
 
 step "secrets"
 # Every secret belongs in 1Password (my.1password.com). Known false positives
-# (placeholder tokens in vendored upstream docs) are pinned in .gitleaksignore.
+# (placeholder tokens in vendored upstream docs) are allowlisted in .gitleaks.toml.
 if [ "${1:-}" = "--fast" ]; then
   gitleaks dir --no-banner --redact .
 else

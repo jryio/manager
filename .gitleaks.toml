@@ -1,0 +1,14 @@
+# Default gitleaks rules plus allowlists for known false positives, so both
+# `gitleaks git` (history) and `gitleaks dir` (working tree) stay quiet.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "vendored upstream manuals and an app UUID"
+paths = [
+  '''^\.ai/docs/''',   # copies of the Home Manager / nix-darwin manuals with example tokens
+  '''^\.worktrees/''', # ignored local worktrees
+]
+regexes = [
+  '''3BB0EA7D-E6B2-4108-9A18-70CEA242D8F3''', # keybase.electron window UUID in defaults inventory
+]
