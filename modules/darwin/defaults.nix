@@ -36,6 +36,21 @@
       # re-asserts the declared value.
       "com.apple.trackpad.scaling" = 0.875;
 
+      # Full keyboard navigation (Tab reaches every control; 2 = Sonoma+ "on").
+      AppleKeyboardUIMode = 2;
+
+      AppleShowScrollBars = "WhenScrolling";
+      AppleWindowTabbingMode = "always";
+
+      # US units with a Celsius override.
+      AppleMeasurementUnits = "Inches";
+      AppleMetricUnits = 0;
+      AppleTemperatureUnit = "Celsius";
+
+      # Silent alert sound, but keep volume-change feedback.
+      "com.apple.sound.beep.volume" = 0.0;
+      "com.apple.sound.beep.feedback" = 1;
+
       # Smart-substitution off for code/Markdown writing (inventory:
       # NSAutomaticQuoteSubstitutionEnabled = 0, NSAutomaticDashSubstitutionEnabled = 0).
       # Spelling correction and capitalization stay on per the inventory.
@@ -64,6 +79,9 @@
       # Scale (not genie) minimize effect (inventory: mineffect = scale).
       mineffect = "scale";
 
+      minimize-to-application = true;
+      expose-group-apps = true;
+
       # Bottom-right hot corner explicitly disabled (inventory:
       # wvous-br-corner = 1, which is the "no-op" action). nix-darwin 25.11
       # does not expose wvous-br-modifier; the corner value alone is enough
@@ -81,6 +99,12 @@
       # Clicking = 1, TrackpadThreeFingerDrag = 1).
       Clicking = true;
       TrackpadThreeFingerDrag = true;
+      # Three-finger drag claims three-finger swipes, so Spaces and
+      # Mission Control move to four fingers (what the Settings UI does).
+      TrackpadThreeFingerHorizSwipeGesture = 0;
+      TrackpadThreeFingerVertSwipeGesture = 0;
+      TrackpadFourFingerHorizSwipeGesture = 2;
+      TrackpadFourFingerVertSwipeGesture = 2;
     };
 
     finder = {
@@ -110,7 +134,30 @@
 
       # Pathbar on (inventory: ShowPathbar = 1).
       ShowPathbar = true;
+
+      # Search the current folder, not the whole Mac.
+      FXDefaultSearchScope = "SCcf";
     };
+
+    # Rectangle owns window tiling; macOS's own edge-drag tiling fights it.
+    WindowManager = {
+      GloballyEnabled = false;
+      EnableTilingByEdgeDrag = false;
+      EnableTopTilingByEdgeDrag = false;
+      EnableTilingOptionAccelerator = false;
+      HideDesktop = true;
+      StandardHideWidgets = false;
+    };
+
+    ActivityMonitor = {
+      ShowCategory = 100; # all processes
+      OpenMainWindow = true;
+    };
+
+    # Globe/fn key does nothing (Raycast + Hex own dictation and emoji).
+    hitoolbox.AppleFnUsageType = "Do Nothing";
+
+    magicmouse.MouseButtonMode = "TwoButton";
 
     menuExtraClock = {
       # Show date and day-of-week in menu-bar clock (inventory: ShowDate = 1,
@@ -160,13 +207,28 @@
       # for com.apple.mouse.scaling, so it is written to the global domain here.
       NSGlobalDomain = {
         "com.apple.mouse.scaling" = 1.5;
+        # Orange accent + highlight.
+        AppleAccentColor = 1;
+        AppleHighlightColor = "1.000000 0.874510 0.701961 Orange";
+        AppleActionOnDoubleClick = "Minimize";
       };
+
+      "com.apple.desktopservices".DSDontWriteNetworkStores = true;
+      "com.apple.finder".ShowRecentTags = false;
+      "com.apple.Siri".StatusMenuVisible = false;
+
+      # Full keyboard-shortcut table exported from AVA. Spotlight (64/65)
+      # yields cmd+space to Raycast, screenshot keys (28-31, 184) yield to
+      # CleanShot X, and Mission Control arrows are off. Written whole because
+      # `defaults write` replaces the AppleSymbolicHotKeys dict as one value;
+      # re-export with `plutil -convert json` after changing a shortcut.
+      "com.apple.symbolichotkeys".AppleSymbolicHotKeys = lib.importJSON ./assets/symbolic-hotkeys.json;
     };
   };
 
   # Operator-managed caveats from the inventory (NOT declared above):
   #
-  # 1. NSGlobalDomain.NSUserDictionaryReplacementItems — 21 text-expansion
+  # 1. NSGlobalDomain.NSUserDictionaryReplacementItems (syncs via iCloud) — 21 text-expansion
   #    shortcuts. Personal, high-churn, edited via System Settings.
   # 2. com.apple.dock persistent-apps / persistent-others — ongoing dock
   #    order is operator-managed (reordered frequently); fresh machines get a
@@ -181,8 +243,6 @@
   # Out of scope per D27:
   # - Firewall (com.apple.alf)
   # - Touch ID sudo (PAM stack)
-  # - 26 disabled symbolichotkeys bindings (the inventory flags this as a
-  #   separate follow-up; not encoded in this pass).
   # - LaunchServices URL-scheme / UTI handler map (no first-class
   #   nix-darwin module; large surface; left to runtime).
   # - HIToolbox input-source layout (Hebrew enabled; no first-class module).

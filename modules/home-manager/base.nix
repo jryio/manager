@@ -25,6 +25,7 @@
     ./inkling.nix
     ./pi.nix
     ./dock.nix
+    ./menubar.nix
   ];
 
   home.username = host.username;
