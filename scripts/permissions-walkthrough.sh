@@ -7,7 +7,7 @@
 # does the toggles by hand; every step is skippable.
 #
 # The manifest below is the declared permission surface for this setup. It was
-# generated 2026-07-28 from AVA's live TCC databases (user + system, allowed
+# re-checked 2026-12-05 (and first generated 2026-07-28) from AVA's live TCC databases (user + system, allowed
 # entries only) cross-checked against installed apps. Update it when an app is
 # added that needs a grant.
 #
@@ -51,12 +51,12 @@ add "App Management" \
 add "Full Disk Access" \
   "$SETTINGS_SECURITY?Privacy_AllFiles" \
   "Terminals need this to manage dotfiles under ~/Library and read protected paths during switches; backup and disk tools need it to do their job." \
-  "Ghostty, Rex, Zed, Claude, Conductor, Backblaze, DaisyDisk, Hazel"
+  "Ghostty, Rex, Zed, Claude, Conductor, Backblaze, Arq, DaisyDisk, Hazel, ~/.local/bin/herdr (add with +, Cmd-Shift-G)"
 
 add "Accessibility" \
   "$SETTINGS_SECURITY?Privacy_Accessibility" \
   "Window managers, launchers, and input helpers control the UI through the accessibility API." \
-  "1Password, Raycast, Rectangle, Moom, Bartender, Amphetamine, Hex, MacWhisper, KeyboardCleanTool, MonitorControl, BetterDisplay, Dropbox, Logi Options+, OpenLogi, Rocket, Cap"
+  "1Password, Raycast, Alfred, Rectangle, Moom, Bartender, Amphetamine, Hex, MacWhisper, CleanShot X, Ghostty, KeyboardCleanTool, MonitorControl, BetterDisplay, Dropbox, Logi Options+, OpenLogi, Rocket, Cap"
 
 add "Input Monitoring" \
   "$SETTINGS_SECURITY?Privacy_ListenEvent" \
@@ -66,7 +66,7 @@ add "Input Monitoring" \
 add "Screen & System Audio Recording" \
   "$SETTINGS_SECURITY?Privacy_ScreenCapture" \
   "Screenshot, recording, and screen-share tools." \
-  "CleanShot X, Cap, MacWhisper, Zoom, Slack, Google Chrome, Firefox, Notion, 1Password, Bartender, Gather"
+  "CleanShot X, Cap, MacWhisper, Rex, Zoom, Slack, Google Chrome, Firefox, Notion, 1Password, Bartender, Gather"
 
 add "Automation (Apple Events)" \
   "$SETTINGS_SECURITY?Privacy_Automation" \
