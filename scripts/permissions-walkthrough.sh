@@ -33,6 +33,16 @@ add() {
 
 # --- Manifest -----------------------------------------------------------------
 
+add "Apple Account and iCloud" \
+  "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings" \
+  "Sign in first: iCloud brings back Text Replacements, Safari/Keychain, and the App Store sign-in the MAS apps need (then set masApps = true in the host file and re-switch)." \
+  "iCloud Keychain, Safari, iCloud Drive"
+
+add "Text Replacements" \
+  "x-apple.systempreferences:com.apple.Keyboard-Settings.extension" \
+  "Your text shortcuts sync through iCloud rather than this repo (they live in a CoreData store macOS rewrites). Confirm they arrived." \
+  "Keyboard > Text Input > Text Replacements..."
+
 add "App Management" \
   "$SETTINGS_SECURITY?Privacy_AppBundles" \
   "Lets the terminal update app bundles. Needed so darwin-rebuild / Home Manager activation and brew upgrades can touch /Applications without per-app prompts." \
