@@ -7,10 +7,7 @@
 
 let
   # nixpkgs-unstable: Neovim, plus CLIs whose Homebrew taps stopped cloning.
-  unstablePkgs = import inputs.nixpkgs-neovim {
-    inherit (pkgs.stdenv.hostPlatform) system;
-    config.allowUnfree = true; # crush is FSL-licensed
-  };
+  unstablePkgs = inputs.nixpkgs-neovim.legacyPackages.${pkgs.stdenv.hostPlatform.system};
   heyPkgs = inputs.hey-cli.packages.${pkgs.stdenv.hostPlatform.system};
 in
 {
@@ -24,8 +21,9 @@ in
     # vendor hash, so it keeps its own nixpkgs rather than following ours.
     heyPkgs.hey
     unstablePkgs.neovim
-    # charmbracelet and yfedoseev taps fail to clone on current Homebrew.
-    unstablePkgs.crush
+    # charmbracelet and yfedoseev taps fail to clone on current Homebrew. crush
+    # is left out: unused since 2026-05, and as an unfree package the binary
+    # cache lacks it, so every fresh install compiled it (~10 min).
     unstablePkgs.charm-freeze
     unstablePkgs.pdf-oxide
     pkgs.zig_0_15
