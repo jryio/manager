@@ -119,13 +119,16 @@
       "poppler"
       "yfedoseev/tap/pdf-oxide"
       "portaudio"
-      # postgresql@14 is disabled upstream; @17 is the supported line.
+      # postgresql@14 is disabled upstream; @17 is the supported line. AVA keeps
+      # its @14 keg undeclared (scripts/audit.sh "retained") because the 41 GB
+      # legacy cluster in var/postgresql@14 needs that binary to dump or upgrade.
       "postgresql@17"
       "powershell"
       "pre-commit"
       "prek"
       "pstree"
       "pyenv"
+      "python-matplotlib"
       "rclone"
       "rbenv"
       "resvg"

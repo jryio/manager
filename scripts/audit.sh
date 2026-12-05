@@ -54,12 +54,15 @@ done | tee -a "$tmp/bad-casks"
 if grep -q -e DISABLED -e "does not resolve" "$tmp/bad-brews" "$tmp/bad-casks"; then status=1; fi
 
 nix_managed="btop gh git htop jj television tmux vale"
+# Installed on purpose but not declared, because a fresh machine cannot or
+# should not get them. Keep the reason next to each name.
+retained="postgresql@14" # disabled upstream; AVA's legacy cluster needs its binary
 echo
 echo "== drift: brew leaves not declared (Nix-managed tools excluded)"
 short <"$tmp/brews" | sort >"$tmp/brews-short"
 brew leaves --installed-on-request | short | sort \
   | comm -23 - "$tmp/brews-short" \
-  | grep -vxF -f <(tr ' ' '\n' <<<"$nix_managed") || true
+  | grep -vxF -f <(tr ' ' '\n' <<<"$nix_managed $retained") || true
 
 echo
 echo "== drift: declared formulae not installed"
