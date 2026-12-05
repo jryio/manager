@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# audit.sh — read-only report of how this machine differs from the repo.
+#
+#   scripts/audit.sh [config-name]      (default: LocalHostName)
+#
+# Sections:
+#   ledger   declared formulae/casks that no longer resolve, or are
+#            deprecated/disabled upstream (disabled ones break a fresh
+#            `brew bundle`, so this exits non-zero when any are found)
+#   drift    installed-but-undeclared and declared-but-missing brews, casks,
+#            and Mac App Store apps
+#   apps     /Applications bundles no declared cask or MAS entry accounts for
+#
+# Never installs, uninstalls, or writes anything.
+set -euo pipefail
+
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+config=${1:-$(scutil --get LocalHostName 2>/dev/null || hostname -s)}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+nix eval --json "$repo#darwinConfigurations.$config.config.homebrew" \
+  --apply 'h: { brews = map (b: b.name) h.brews; casks = map (c: c.name) h.casks; taps = map (t: t.name) h.taps; mas = h.masApps; }' \
+  2>/dev/null >"$tmp/declared.json"
+
+short() { sed 's|.*/||'; }
+jq -r '.brews[]' "$tmp/declared.json" | sort >"$tmp/brews"
+jq -r '.casks[]' "$tmp/declared.json" | sort >"$tmp/casks"
+jq -r '.mas | to_entries[] | "\(.value)\t\(.key)"' "$tmp/declared.json" | sort >"$tmp/mas"
+
+status=0
+
+echo "== ledger health"
+brew info --json=v2 $(cat "$tmp/brews") 2>/dev/null \
+  | jq -r '.formulae[] | select(.deprecated or .disabled) | "formula \(.full_name): \(if .disabled then "DISABLED" else "deprecated" end) (\(.disable_reason // .deprecation_reason // "no reason")) \(.deprecation_replacement_formula // .deprecation_replacement_cask // "")"' \
+  | tee "$tmp/bad-brews"
+brew info --cask --json=v2 $(cat "$tmp/casks") 2>/dev/null \
+  | jq -r '.casks[] | select(.deprecated or .disabled) | "cask \(.full_token): \(if .disabled then "DISABLED" else "deprecated" end) (\(.disable_reason // .deprecation_reason // "no reason"))"' \
+  | tee "$tmp/bad-casks"
+for name in $(cat "$tmp/brews"); do
+  brew info --json=v2 "$name" >/dev/null 2>&1 || echo "formula $name: does not resolve"
+done | tee -a "$tmp/bad-brews"
+for name in $(cat "$tmp/casks"); do
+  brew info --cask --json=v2 "$name" >/dev/null 2>&1 || echo "cask $name: does not resolve"
+done | tee -a "$tmp/bad-casks"
+if grep -q -e DISABLED -e "does not resolve" "$tmp/bad-brews" "$tmp/bad-casks"; then status=1; fi
+
+nix_managed="btop gh git htop jj television tmux vale"
+echo
+echo "== drift: brew leaves not declared (Nix-managed tools excluded)"
+short <"$tmp/brews" | sort >"$tmp/brews-short"
+brew leaves --installed-on-request | short | sort \
+  | comm -23 - "$tmp/brews-short" \
+  | grep -vxF -f <(tr ' ' '\n' <<<"$nix_managed") || true
+
+echo
+echo "== drift: declared formulae not installed"
+brew list --formula -1 | sort >"$tmp/installed-brews"
+comm -23 "$tmp/brews-short" "$tmp/installed-brews" || true
+
+echo
+echo "== drift: casks installed but not declared"
+short <"$tmp/casks" | sort >"$tmp/casks-short"
+brew list --cask -1 | sort | comm -23 - "$tmp/casks-short" || true
+
+echo
+echo "== drift: declared casks not installed"
+brew list --cask -1 | sort | comm -13 - "$tmp/casks-short" || true
+
+if command -v mas >/dev/null 2>&1; then
+  mas list | awk '{print $1}' | sort >"$tmp/mas-installed"
+  cut -f1 "$tmp/mas" | sort >"$tmp/mas-ids"
+  echo
+  echo "== drift: App Store apps installed but not declared"
+  mas list | while read -r id rest; do
+    grep -qx "$id" "$tmp/mas-ids" || echo "$id $rest"
+  done
+  echo
+  echo "== drift: declared App Store apps not installed"
+  while IFS=$'\t' read -r id name; do
+    grep -qx "$id" "$tmp/mas-installed" || echo "$id $name"
+  done <"$tmp/mas"
+fi
+
+echo
+echo "== apps not accounted for by a cask or the App Store"
+brew info --cask --json=v2 $(cat "$tmp/casks") 2>/dev/null \
+  | jq -r '.casks[].artifacts[] | select(.app) | .app[] | strings' | sort -u >"$tmp/cask-apps"
+for app in /Applications/*.app "$HOME"/Applications/*.app; do
+  [ -e "$app" ] || continue
+  [ -d "$app/Contents/_MASReceipt" ] && continue
+  base=$(basename "$app")
+  grep -qxF "$base" "$tmp/cask-apps" && continue
+  echo "$app"
+done
+
+exit "$status"
