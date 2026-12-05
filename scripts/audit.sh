@@ -30,6 +30,11 @@ jq -r '.mas | to_entries[] | "\(.value)\t\(.key)"' "$tmp/declared.json" | sort >
 
 status=0
 
+if [ -e "$HOME/.local/state/manager/brew-bundle.failed" ]; then
+  echo "!! the last activation's brew bundle failed; the missing entries are listed below"
+  status=1
+fi
+
 echo "== ledger health"
 xargs brew info --json=v2 <"$tmp/brews" 2>/dev/null \
   | jq -r '.formulae[] | select(.deprecated or .disabled) | "formula \(.full_name): \(if .disabled then "DISABLED" else "deprecated" end) (\(.disable_reason // .deprecation_reason // "no reason")) \(.deprecation_replacement_formula // .deprecation_replacement_cask // "")"' \
@@ -56,7 +61,11 @@ if grep -q -e DISABLED -e "does not resolve" "$tmp/bad-brews" "$tmp/bad-casks"; 
 nix_managed="btop gh git htop jj television tmux vale"
 # Installed on purpose but not declared, because a fresh machine cannot or
 # should not get them. Keep the reason next to each name.
-retained="postgresql@14" # disabled upstream; AVA's legacy cluster needs its binary
+# postgresql@14: disabled upstream; AVA's legacy cluster needs its binary.
+# crush, freeze, pdf-oxide: their taps (charmbracelet, yfedoseev) no longer
+# clone on current Homebrew (invalid formula files upstream, 2026-12).
+retained="postgresql@14 crush freeze pdf-oxide"
+retained_casks="markedit" # current cask requires macOS 26
 echo
 echo "== drift: brew leaves not declared (Nix-managed tools excluded)"
 short <"$tmp/brews" | sort >"$tmp/brews-short"
@@ -72,7 +81,8 @@ comm -23 "$tmp/brews-short" "$tmp/installed-brews" || true
 echo
 echo "== drift: casks installed but not declared"
 short <"$tmp/casks" | sort >"$tmp/casks-short"
-brew list --cask -1 | sort | comm -23 - "$tmp/casks-short" || true
+brew list --cask -1 | sort | comm -23 - "$tmp/casks-short" \
+  | grep -vxF -f <(tr ' ' '\n' <<<"$retained_casks") || true
 
 echo
 echo "== drift: declared casks not installed"

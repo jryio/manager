@@ -1,5 +1,40 @@
-{ lib, host, ... }:
 {
+  config,
+  lib,
+  pkgs,
+  host,
+  ...
+}:
+let
+  cfg = config.homebrew;
+  failedMarker = "${host.homeDirectory}/.local/state/manager/brew-bundle.failed";
+  asUser = "sudo --user=${lib.escapeShellArg cfg.user} --set-home";
+in
+{
+  # Same command nix-darwin runs, but one failing entry (an upstream tap that
+  # no longer parses, a cask that needs a newer macOS, a network blip) no
+  # longer aborts the rest of activation -- Home Manager, defaults, and the
+  # /run/current-system switch still happen. It retries once, then leaves a
+  # marker that ./install and scripts/audit.sh report.
+  system.activationScripts.homebrew.text = lib.mkForce ''
+    echo >&2 "Homebrew bundle..."
+    if [ -f "${cfg.brewPrefix}/brew" ]; then
+      brewBundle() {
+        PATH="${cfg.brewPrefix}:${lib.makeBinPath [ pkgs.mas ]}:$PATH" \
+          ${asUser} --preserve-env=PATH env ${cfg.onActivation.brewBundleCmd}
+      }
+      if brewBundle || { echo >&2 "brew bundle failed; retrying once..."; brewBundle; }; then
+        ${asUser} rm -f ${lib.escapeShellArg failedMarker}
+      else
+        ${asUser} mkdir -p ${lib.escapeShellArg (dirOf failedMarker)}
+        ${asUser} touch ${lib.escapeShellArg failedMarker}
+        echo -e "\e[1;33mwarning: some Homebrew entries failed to install (see above); activation continues. scripts/audit.sh lists what is missing.\e[0m" >&2
+      fi
+    else
+      echo -e "\e[1;31merror: Homebrew is not installed, skipping...\e[0m" >&2
+    fi
+  '';
+
   homebrew = {
     enable = true;
 
@@ -18,7 +53,6 @@
     taps = [
       "anomalyco/tap"
       "can1357/tap"
-      "charmbracelet/tap"
       "docker/tap"
       "hashicorp/tap"
       "heroku/brew"
@@ -26,7 +60,6 @@
       "oven-sh/bun"
       "rbenv/tap"
       "stripe/stripe-cli"
-      "yfedoseev/tap"
     ];
 
     brews = [
@@ -46,8 +79,6 @@
       "can1357/tap/omp" # Oh My Pi; authored config will belong in a future Home Manager module
       "cask"
       "ccusage"
-      "charmbracelet/tap/crush"
-      "charmbracelet/tap/freeze"
       "cloc"
       "cmake"
       "curl"
@@ -117,7 +148,6 @@
       "pinentry-mac"
       "pipx"
       "poppler"
-      "yfedoseev/tap/pdf-oxide"
       "portaudio"
       # postgresql@14 is disabled upstream; @17 is the supported line. AVA keeps
       # its @14 keg undeclared (scripts/audit.sh "retained") because the 41 GB
@@ -180,7 +210,6 @@
       "gitify"
       "gpg-suite"
       "macfuse"
-      "markedit"
       "miniconda"
       # ngrok retired 2026-11-10: root `ngrok service` daemon removed and authtoken revoked.
       "openlogi" # local-first Logi Options+ alternative for HID++ devices (auto_updates)

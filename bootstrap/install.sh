@@ -611,6 +611,10 @@ else
   log "Skipping darwin-rebuild."
 fi
 
+if [ -e "$STATE_DIR/brew-bundle.failed" ]; then
+  log "WARNING: some Homebrew entries failed during activation; run scripts/audit.sh, fix or drop them, then re-run ./install --force-switch."
+fi
+
 install_herdr
 ensure_1password
 add_login_items
