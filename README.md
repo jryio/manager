@@ -60,6 +60,7 @@ Every step checks whether its work is already done, so re-running `./install` on
 - `scripts/check.sh` — the gate before every commit: gitleaks over full history, shell syntax and shellcheck, and an evaluation of every host.
 - `scripts/retire-stale-launchd.sh [--apply]` — lists (or, with `--apply`, backs up and removes) launchd jobs whose executable is gone; run once as the user and once with sudo.
 - `scripts/test-fresh-vm.sh` — runs `./install` unattended in a clean macOS VM (Tart) and checks the result; last run 2026-12-05 on macOS 15.7: full install in ~18 min, every Homebrew entry installed.
+- `scripts/pppc-profile.sh` — exports this Mac's privacy grants (Accessibility, Full Disk Access, Input Monitoring, Screen Recording) with each app's code signature into `modules/darwin/assets/pppc.mobileconfig`. macOS applies it only when an MDM server pushes it; Screen Recording can at most be made user-approvable, and unsigned binaries (herdr) still need a manual grant.
 - `scripts/audit.sh [host]` — read-only drift report: declared Homebrew entries that are deprecated, disabled or gone upstream (exits non-zero for the ones that would break a fresh install), brews/casks/App Store apps installed but not declared and the reverse, and apps in `/Applications` that nothing declares.
 
 ## Secrets
