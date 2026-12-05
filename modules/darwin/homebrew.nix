@@ -16,6 +16,7 @@
     # core), so tapping them fails on a fresh machine. They remain tapped
     # locally on AVA per cleanup = "none"; that is harmless.
     taps = [
+      "anomalyco/tap"
       "can1357/tap"
       "charmbracelet/tap"
       "docker/tap"
@@ -24,7 +25,6 @@
       "neovim/neovim"
       "oven-sh/bun"
       "rbenv/tap"
-      "steveyegge/beads"
       "stripe/stripe-cli"
       "yfedoseev/tap"
     ];
@@ -32,12 +32,14 @@
     brews = [
       "tuicr"
       "agent-browser"
+      "argocd"
       "avro-tools"
       "awk"
       "ast-grep"
       "azure-cli"
       "awscli"
       "bat"
+      "beads" # issue tracker CLI (bd); replaces the deprecated steveyegge/beads/bd
       "black"
       "blueutil"
       # btop: Nix-managed via programs.btop in modules/home-manager/monitoring.nix (D5)
@@ -65,9 +67,9 @@
       "fontforge"
       "fzf"
       "gawk"
-      "gemini-cli"
       # gh: Nix-managed via programs.gh in modules/home-manager/github.nix (D5)
       # git: Nix-managed via programs.git in modules/home-manager/git.nix (D5)
+      "gitleaks"
       "git-spice" # stacked branches; `gs` alias + completion in home-manager/shell/completions.zsh
       "git-who"
       "gnupg"
@@ -90,11 +92,11 @@
       "hugo"
       "hyperfine"
       "imagemagick"
-      "imagemagick@6"
       "iperf3"
       # jj: Nix-managed via programs.jujutsu in modules/home-manager/jujutsu.nix (D5)
       "jq"
       "lazygit"
+      "macmon" # Apple Silicon power/thermal monitor
       "libass"
       "libffi"
       "libfido2"
@@ -118,29 +120,33 @@
       "poppler"
       "yfedoseev/tap/pdf-oxide"
       "portaudio"
-      "postgresql@14"
+      # postgresql@14 is disabled upstream; @17 is the supported line.
+      "postgresql@17"
       "powershell"
       "pre-commit"
       "prek"
       "pstree"
       "pyenv"
-      "python@3.9"
+      "rclone"
       "rbenv"
       "resvg"
+      "rsync"
       "ripgrep" # backs the neovim file picker and its grep (modules/home-manager/assets/nvim-lazy)
       "sevenzip"
       "shared-mime-info"
+      "shellcheck"
       "srt"
       "sshpass"
-      "steveyegge/beads/bd"
       "stripe/stripe-cli/stripe"
       # television: Nix-managed via programs.television in modules/home-manager/television.nix (D5)
       "tailscale"
       "tesseract"
       "tig"
+      "toxiproxy"
       # tmux: Nix-managed via programs.tmux in modules/home-manager/tmux.nix (D5)
       "tree"
       "trivy"
+      "trufflehog"
       "uv"
       # vale: Nix-managed via home.packages in modules/home-manager/vale.nix (D5)
       "vegeta"
@@ -156,7 +162,6 @@
 
     casks = [
       "1password-cli"
-      "alacritty" # deprecated upstream (Gatekeeper), disable date 2026-09-01 -- decide before then (bd)
       # AI tools: binaries/apps only. Their local state (~/.claude, ~/.claude.json,
       # ~/.codex, ~/Library/Application Support/Claude|Codex) is intentionally
       # unmanaged -- these files change too often to declare.
@@ -165,7 +170,8 @@
       "claude" # Claude Desktop (auto_updates: brew installs once, app updates itself)
       "clickhouse"
       "codex"
-      "codex-app" # Codex desktop (deprecated upstream 2026-07; Homebrew suggests `chatgpt` cask as replacement)
+      "anomalyco/tap/hex" # on-device dictation
+      "antigravity-cli" # replaces the deprecated gemini-cli formula
       "gcloud-cli"
       "ghostty"
       "gitify"
@@ -173,7 +179,7 @@
       "macfuse"
       "markedit"
       "miniconda"
-      "ngrok"
+      # ngrok retired 2026-11-10: root `ngrok service` daemon removed and authtoken revoked.
       "openlogi" # local-first Logi Options+ alternative for HID++ devices (auto_updates)
       # powershell cask removed 2026-07: deleted upstream (Gatekeeper); the
       # `powershell` FORMULA above still provides pwsh. AVA's old cask install
@@ -197,7 +203,10 @@
       "bartender"
       "betterdisplay"
       "cap"
+      "chatgpt"
+      "choosy"
       "cleanshot"
+      "copilot-money"
       "daisydisk"
       "discord"
       "docker-desktop"
@@ -207,19 +216,32 @@
       "google-chrome"
       "hazel"
       "hey"
+      "httpie-desktop"
       "istat-menus"
+      "keybase"
+      "linear"
+      "little-snitch"
+      "lm-studio"
       "logi-options-plus"
       "macwhisper"
       "monitorcontrol"
+      "mullvad-vpn"
       "notion"
       "notion-calendar"
+      "obsidian"
+      "ollama-app"
+      "openin"
+      "orbstack"
+      "pdf-expert"
       "raycast"
       "rectangle"
       "rocket"
       "signal"
       "spotify"
+      "sublime-text"
       "tableplus"
       "zed"
+      "zoom"
       "zulip"
     ];
 
@@ -239,36 +261,26 @@
       "Color Picker" = 641027709;
       "Craft" = 1487937127;
       "Crypto Pro" = 980888073;
-      "Dark Noise" = 1465439395;
-      "Day One" = 1055511498;
       "Deliveries" = 924726344;
-      "Figr" = 1630860606;
-      "FitFileExplorer" = 1244431640;
       "Flighty" = 1358823008;
       "Focused Work" = 1523968394;
       "Foodnoms" = 1479461686;
-      "GarageBand" = 682658836;
-      "GeoTagster" = 1180435565;
-      "Habits" = 1514915737;
-      "Health Auto Export" = 1115567069;
-      "iA Writer" = 775737590;
       "Instapaper Save" = 1481302432;
-      "iStat Mini" = 927292435;
+      "Liftin" = 1445041669;
       "Keynote" = 409183694;
       "Microsoft Excel" = 462058435;
       "Microsoft Word" = 462054704;
       "Noir" = 1592917505;
       "Pages" = 409201541;
       "Parcel Classic" = 639968404;
+      "Photomator" = 1444636541;
       "PiPifier" = 1160374471;
       "Portal" = 1436994560;
-      "Redacted" = 984968384;
       "Shortery" = 1594183810;
       "Slack" = 803453959;
-      "Soulver 3" = 1508732804;
-      "Things3" = 904280696;
+      "Structured" = 1499198946;
+      "Tailscale" = 1475387142;
       "TickTick" = 966085870;
-      "Timery" = 1425368544;
       "Vimari" = 1480933944;
       "Xcode" = 497799835;
     };
