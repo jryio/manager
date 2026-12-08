@@ -12,6 +12,11 @@
 # here as reviewable diffs; the repo is assumed at ~/manager, the same
 # assumption editors.nix makes.
 #
+# Rex never puts its CLI on PATH (inside its panes it only exports
+# REX_BIN_DIR), yet the agent hooks from `rex skill setup` call bare `rex`
+# and hide their failures. ~/.local/bin/rex links to the Versions/Current
+# CLI, so every shell and hook finds it and Rex updates follow the link.
+#
 # Rex does not watch init.lua. A server that started before the file
 # existed runs with no user bindings until told to reload, so every switch
 # reloads it through the update-stable Versions/Current CLI. --autostart=false
@@ -23,6 +28,8 @@ in
 {
   xdg.configFile."rex".source =
     config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/manager/modules/home-manager/assets/rex";
+
+  home.file.".local/bin/rex".source = config.lib.file.mkOutOfStoreSymlink rexCli;
 
   home.activation.rexConfigReload = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     if [ -x "${rexCli}" ]; then
