@@ -9,6 +9,13 @@
 # the dirs (see init.zsh) is free of duplication.
 typeset -U path PATH
 
+# Rex exports its CLI directory but does not put it on PATH. Agent hooks from
+# `rex skill setup` call bare `rex` and swallow failures, so without this
+# Claude never reports its session and Rex cannot resume it.
+if [[ -n "$REX_BIN_DIR" ]]; then
+  path+=("$REX_BIN_DIR")
+fi
+
 # rustup-managed cargo binaries (per MIGRATION.md D14)
 if [[ -f "$HOME/.cargo/env" ]]; then
   . "$HOME/.cargo/env"
