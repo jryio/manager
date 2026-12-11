@@ -62,8 +62,43 @@ let
     (lib.mkOrder 1060 (builtins.readFile ./shell/omp-commit.zsh))
     (lib.mkOrder 1070 (builtins.readFile ./shell/inkling.zsh))
   ];
+  # On macOS, /nix (Determinate APFS volume) and /etc/static (nix-darwin
+  # activate-system) finish mounting a few seconds after GUI login. If
+  # ~/.zshenv is a /nix/store symlink, any shell spawned in that window (such
+  # as Rex restoring terminals at login) hits dangling symlinks for /etc/zshenv,
+  # ~/.zshenv, ~/.zprofile, /etc/zshrc, and ~/.zshrc, drops into bare /bin/zsh
+  # with PATH=/usr/bin:/bin:/usr/sbin:/sbin, and fails every resume command.
+  #
+  # Write ~/.zshenv as a regular file on the Data volume instead: when /nix is
+  # already mounted it costs two stat checks; during early boot it waits for
+  # /nix/store and /etc/static/zshenv, sources /etc/zshenv (which zsh skipped
+  # while dangling), and then lets zsh continue normally into .zprofile/.zshrc.
+  zshenvBootSafe = pkgs.writeText "zshenv-boot-safe" ''
+    # Managed by Home Manager as a regular file (see modules/home-manager/shell.nix).
+    if [[ ! -d /nix/store || ! -e /etc/static/zshenv ]]; then
+      () {
+        local -i i=0
+        while (( i < 120 )) && [[ ! -d /nix/store || ! -e /etc/static/zshenv ]]; do
+          /bin/sleep 0.25
+          (( i++ ))
+        done
+      }
+      [[ -o globalrcs && -r /etc/zshenv ]] && source /etc/zshenv
+    fi
+
+    ${config.home.file."${homeDir}/.zshenv".text}
+  '';
 in
 {
+  home.file."${homeDir}/.zshenv".enable = lib.mkForce false;
+
+  home.activation.zshenvBootSafe = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    target="${homeDir}/.zshenv"
+    tmp="$target.hm-tmp.$$"
+    /usr/bin/install -m 0644 "${zshenvBootSafe}" "$tmp"
+    /bin/mv -f "$tmp" "$target"
+  '';
+
   programs.zsh = {
     enable = true;
     dotDir = homeDir;
