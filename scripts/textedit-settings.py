@@ -131,7 +131,6 @@ def run(options):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--grot", action="store_true", help="Use AVA's grot-peek wrapper")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--width", type=int, metavar="CHARS")
     mode.add_argument("--round-trip", action="store_true", help="Test then restore the original")
@@ -139,9 +138,10 @@ if __name__ == "__main__":
     if args.width is not None and not 20 <= args.width <= 240:
         parser.error("Choose 20–240 characters.")
     env = os.environ.copy()
-    cli = "grot-peek" if args.grot else str(Path.home()/".local/bin/peekaboo")
-    if not args.grot:
-        env["PEEKABOO_BRIDGE_SOCKET"] = str(Path.home()/"Library/Application Support/Peekaboo/bridge.sock")
+    if os.getuid() == 0 or os.stat("/dev/console").st_uid != os.getuid():
+        parser.error("Run as the signed-in desktop user.")
+    cli = str(Path.home()/".local/bin/peekaboo")
+    env["PEEKABOO_BRIDGE_SOCKET"] = str(Path.home()/"Library/Application Support/Peekaboo/bridge.sock")
     try:
         run(args)
     except (RuntimeError, OSError, ValueError, KeyError, subprocess.TimeoutExpired) as exc:

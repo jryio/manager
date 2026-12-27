@@ -298,7 +298,7 @@ ensure_1password() {
   cat >&2 <<'EOF'
 1Password holds every secret this setup uses (SSH, git signing, API keys).
 In the app that opens now:
-  1. Sign in to my.1password.com.
+  1. Sign in to your 1Password account.
   2. Settings > Developer: turn on "Use the SSH agent" and
      "Integrate with 1Password CLI".
 EOF

@@ -1,4 +1,4 @@
-# First-run app setup on GROT
+# First-run app setup
 
 Run from the active Mac desktop after signing in. For a new machine, use
 `./install --gui-setup` in place of the normal install. This runs the existing
@@ -29,10 +29,10 @@ python3 setup.py --launch openin ollama-app
 python3 setup.py --apply openin ollama-app
 # Preview actual settings, then reconcile the reviewed profile
 python3 setup.py --settings openin orbstack ollama-app
-python3 setup.py --apply --policy grot.json openin orbstack ollama-app
+python3 setup.py --apply --policy example.json openin orbstack ollama-app
 ```
 
-[The profile](../scripts/gui/grot.json) records seven observed choices for
+[The profile](../scripts/gui/example.json) records seven observed choices for
 OpenIn 4.5.3, OrbStack 2.3.2 and Ollama 0.40.26. Check the update preferences
 before applying elsewhere. Only boolean settings in the allowlist are accepted.
 The runner reads the current state before clicking and checks the value again.
@@ -43,9 +43,12 @@ Rerun after completing a manual step. No URL handler is selected by the runner.
 
 ```bash
 # Use a Mac where the intended account is already available to the CLI.
-python3 setup.py --licenses-only --onepassword my.1password.com
+op account list
+printf '1Password account ID or sign-in address: '
+read -r account
+python3 setup.py --licenses-only --onepassword "$account"
 # On the target, if the CLI is connected to that account
-python3 setup.py --guide --onepassword my.1password.com choosy openin macwhisper
+python3 setup.py --guide --onepassword "$account" choosy openin macwhisper
 ```
 
 [1Password item list](https://developer.1password.com/docs/cli/reference/management-commands/item/)
@@ -54,6 +57,19 @@ counts only. A match does not prove entitlement. Check the publisher, device
 allowance and account locally. Use 1Password directly for secrets and confirm
 activation in the app. Never put a key in JSON, terminal arguments or screenshots.
 
-For the current GROT installation, the standalone runner is also available at
-`~/.local/share/manager/gui/setup.py` on GROT. This copy is independent of the
-checkout. Run `python3 scripts/gui/test_setup.py` from Manager for offline tests.
+## Use a different Mac or user
+
+Run the [desktop command](desktop.md) from the checkout on your control machine.
+The bundled example is opt-in. For a custom profile, copy the example to a private
+file on the target and use `--policy` with that file’s path instead of `--example`.
+Keep credentials out of settings profiles. The runner checks both `~/Applications`
+and `/Applications` and pauses on duplicate bundles.
+
+```bash
+# From the repository root, with the SSH destination set in the desktop guide
+scripts/desktop --host "$target" setup --settings openin orbstack ollama-app
+scripts/desktop --host "$target" setup --apply --example openin orbstack ollama-app
+```
+
+See [host configuration](../hosts/README.md) for per-machine package selection.
+Run `python3 scripts/gui/test_setup.py` from Manager for offline tests.

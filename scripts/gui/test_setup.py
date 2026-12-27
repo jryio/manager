@@ -35,7 +35,13 @@ class Setup(unittest.TestCase):
         nix = (root / "modules/darwin/homebrew.nix").read_text()
         gui = nix.split("++ lib.optionals (host.guiAppCasks or true) [")[1].split("];")[0]
         self.assertEqual(set(re.findall(r'"([^"]+)"', gui)) | {"hex"}, set(ui.CATALOG))
-        ui.load_policy(Path(__file__).with_name("grot.json"))
+        ui.load_policy(Path(__file__).with_name("example.json"))
+
+    def test_duplicate_user_and_system_bundles_stop(self):
+        with patch.object(ui.Path, "is_dir", return_value=True), self.assertRaisesRegex(
+            ui.Hold, "multiple installed copies"
+        ):
+            ui.review("openin", launch=True)
 
     def test_openin_preserves_handler(self):
         page = tree("Make OpenIn as a default browser…", "Continue")

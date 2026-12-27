@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Run Manager desktop tools locally or through a configured OpenSSH destination."""
+
+import argparse
+import json
+import os
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+TOOLS = {"setup": "gui/setup.py", "wait": "wait-for-app.py", "textedit": "textedit-settings.py"}
+
+# Run observations on the desktop user's Mac. Send only the selected
+# helper and its public resources. Neither a checkout nor a persistent agent is needed.
+REMOTE = """
+import json, pathlib, subprocess, sys, tempfile
+request = json.load(sys.stdin)
+with tempfile.TemporaryDirectory(prefix="manager-desktop-") as folder:
+    root = pathlib.Path(folder)
+    for name, source in request["files"].items():
+        if name not in {"desktop", "setup.py", "apps.json", "example.json",
+                        "wait-for-app.py", "textedit-settings.py"}:
+            sys.exit("Invalid desktop resource")
+        (root / name).write_text(source)
+    cmd = [sys.executable, str(root / request["entry"]), *request["args"]]
+    sys.exit(subprocess.run(cmd, stdin=subprocess.DEVNULL, check=False).returncode)
+"""
+
+
+def ssh_command(host, config):
+    if not host or host.startswith("-") or any(c.isspace() for c in host):
+        raise ValueError("Expected an SSH alias, hostname or user@host")
+    return [
+        "ssh",
+        "-T",
+        *(["-F", config] if config else []),
+        "--",
+        host,
+        shlex.join(["python3", "-c", REMOTE]),
+    ]
+
+
+def payload(tool, args):
+    if tool == "peek":
+        files = {"desktop": Path(__file__).read_text()}
+        entry = "desktop"
+        args = ["peek", *args]
+    else:
+        script = ROOT / TOOLS[tool]
+        entry = script.name
+        files = {entry: script.read_text()}
+        if tool == "setup":
+            for name in ("apps.json", "example.json"):
+                files[name] = (script.parent / name).read_text()
+    return json.dumps({"files": files, "entry": entry, "args": args})
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", help="SSH destination. Omit to run locally.")
+    parser.add_argument("--ssh-config", metavar="FILE", help="Optional OpenSSH configuration")
+    parser.add_argument("tool", choices=["peek", *TOOLS])
+    parser.add_argument("args", nargs=argparse.REMAINDER)
+    opts = parser.parse_args()
+    if opts.host is not None:
+        if opts.tool == "setup" and "--guide" in opts.args:
+            parser.error("Run --guide in a terminal on the target desktop.")
+        try:
+            cmd = ssh_command(opts.host, opts.ssh_config)
+        except ValueError as exc:
+            parser.error(str(exc))
+        return subprocess.run(
+            cmd, input=payload(opts.tool, opts.args), text=True, check=False
+        ).returncode
+    if opts.ssh_config:
+        parser.error("--ssh-config requires --host")
+    if opts.tool == "peek":
+        if os.getuid() == 0 or os.stat("/dev/console").st_uid != os.getuid():
+            parser.error("Connect as the signed-in desktop user.")
+        home = Path.home()
+        cli = home / ".local/bin/peekaboo"
+        os.environ["PEEKABOO_BRIDGE_SOCKET"] = str(
+            home / "Library/Application Support/Peekaboo/bridge.sock"
+        )
+        os.execv(cli, [str(cli), *opts.args])
+    os.execv(sys.executable, [sys.executable, str(ROOT / TOOLS[opts.tool]), *opts.args])
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except OSError as error:
+        sys.exit(str(error))

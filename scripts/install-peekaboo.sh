@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Opt-in, per-user Apple Silicon install. Never run inside activation or sudo.
+# Opt-in, per-user Intel or Apple Silicon install. Never run inside activation or sudo.
 set -euo pipefail
-[[ $(uname -sm) == "Darwin arm64" && $EUID != 0 && $(stat -f %u /dev/console) == "$EUID" ]] ||
-  { echo 'Run from the signed-in Mac desktop on Apple Silicon.' >&2; exit 1; }
+[[ $(uname -s) == Darwin && $(uname -m) =~ ^(arm64|x86_64)$ && $EUID != 0 && $(stat -f %u /dev/console) == "$EUID" ]] ||
+  { echo 'Run from the signed-in Mac desktop on Intel or Apple Silicon.' >&2; exit 1; }
 umask 077
 version=4.11.1
 base="https://github.com/openclaw/Peekaboo/releases/download/v$version"
@@ -20,17 +20,17 @@ if [[ ! -e $app && ! -e $prefix && ! -e $cli && ! -L $cli ]]; then
   (
     cd "$stage"
     curl -fsSL --retry 2 "$base/Peekaboo-$version.app.zip" -o app.zip
-    curl -fsSL --retry 2 "$base/peekaboo-macos-arm64.tar.gz" -o cli.tar.gz
+    curl -fsSL --retry 2 "$base/peekaboo-macos-universal.tar.gz" -o cli.tar.gz
     shasum -a 256 -c - <<'SUMS'
 01bb2b6c7ecec784c146a7b832f24549235c6aa05397e1e24205b882add697ee  app.zip
-9f85be8ec2129f6c9bb7d1f2cd54f3023c4b7489731ea0051bd3976263ff7fe4  cli.tar.gz
+12dcda62c5120eaabef1343e52ce5f0491110c5eaf759b7b58bb88bcb8883517  cli.tar.gz
 SUMS
     ditto -xk app.zip .
     tar xzf cli.tar.gz
     verify_release Peekaboo.app
-    verify_release peekaboo-macos-arm64/peekaboo
+    verify_release peekaboo-macos-universal/peekaboo
     spctl -a -t exec Peekaboo.app
-    mv peekaboo-macos-arm64 "$prefix"
+    mv peekaboo-macos-universal "$prefix"
     mv Peekaboo.app "$app"
     ln -s "$prefix/peekaboo" "$cli"
   )

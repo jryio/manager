@@ -306,9 +306,13 @@ def load_policy(path):
 def review(key, launch=False, apply=False, show_settings=False, policy=None):
     policy = policy or {}
     name = CATALOG[key][0]
-    app = Path("/Applications") / (name + ".app")
-    if not app.is_dir():
-        raise Hold("bundle absent at expected path")
+    candidates = [root / (name + ".app") for root in (HOME / "Applications", Path("/Applications"))]
+    installed = [app for app in candidates if app.is_dir()]
+    if len(installed) > 1:
+        raise Hold("multiple installed copies, select one manually")
+    if not installed:
+        raise Hold("bundle absent at expected paths")
+    app = installed[0]
     with (app / "Contents/Info.plist").open("rb") as stream:
         info = plistlib.load(stream)
     version = info.get("CFBundleShortVersionString", "?")
@@ -460,7 +464,12 @@ def main():
     parser.add_argument(
         "--licenses-only", action="store_true", help="Print match counts without GUI access"
     )
+    parser.add_argument("--example", action="store_true", help="Use the bundled example policy")
     args = parser.parse_args()
+    if args.example:
+        if args.policy:
+            parser.error("Choose either --example or --policy")
+        args.policy = Path(__file__).with_name("example.json")
     policy = load_policy(args.policy) if args.policy else {}
     if set(policy) - set(args.apps):
         parser.error("Select each app named in the policy.")

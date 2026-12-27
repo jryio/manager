@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Wait for a unique enabled control via Peekaboo. Never click or print UI contents."""
 import argparse
+import os
+from pathlib import Path
 import json
 import subprocess
 import sys
@@ -56,9 +58,14 @@ def main():
     parser.add_argument("bundle")
     parser.add_argument("role")
     parser.add_argument("label")
-    parser.add_argument("--cli", default="grot-peek", help="Use peekaboo for a local session")
+    parser.add_argument("--cli", help="Override the local Peekaboo executable")
     parser.add_argument("--timeout", type=int, default=20, metavar="SECONDS")
     args = parser.parse_args()
+    if not args.cli:
+        if os.getuid() == 0 or os.stat("/dev/console").st_uid != os.getuid():
+            parser.error("Run as the signed-in desktop user.")
+        args.cli = str(Path.home() / ".local/bin/peekaboo")
+        os.environ["PEEKABOO_BRIDGE_SOCKET"] = str(Path.home() / "Library/Application Support/Peekaboo/bridge.sock")
     deadline = time.monotonic() + args.timeout
     try:
         while time.monotonic() < deadline:
