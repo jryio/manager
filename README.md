@@ -28,6 +28,8 @@ The goal is a single source of truth for a macOS setup: Determinate provides the
 | `/etc/hosts` blocklist | `nix-darwin` | Managed block via activation script |
 | macOS defaults / launchd | `nix-darwin` | System preferences and agents |
 
+For desktop automation, see [Drive GROT from AVA](docs/grot.md).
+
 ## Current Bootstrap Command
 
 On a brand-new machine, first open Terminal and run `xcode-select --install` (confirm the dialog and wait for it to finish) so `git` works, then clone this repository.
