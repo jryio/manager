@@ -15,6 +15,7 @@ SKIP_LOCK=0
 SKIP_REBUILD=0
 SKIP_HERDR=0
 SKIP_PERMISSIONS=0
+GUI_SETUP=0
 SKIP_1PASSWORD=0
 FORCE_SWITCH=0
 
@@ -31,6 +32,7 @@ Options:
   --skip-lock           Skip creating or refreshing flake.lock.
   --skip-rebuild        Skip the initial darwin-rebuild switch.
   --skip-herdr          Skip the herdr binary install.
+  --gui-setup           Install Peekaboo and guide app onboarding on the active desktop.
   --skip-permissions    Skip the interactive permissions walkthrough.
   --skip-1password      Skip the 1Password sign-in and SSH agent check.
   --force-switch        Switch even when the built system is already active.
@@ -500,6 +502,10 @@ while [ "$#" -gt 0 ]; do
       SKIP_BREW=1
       shift
       ;;
+    --gui-setup)
+      GUI_SETUP=1
+      shift
+      ;;
     --skip-permissions)
       SKIP_PERMISSIONS=1
       shift
@@ -640,5 +646,13 @@ ensure_1password
 restore_gpg_key
 add_login_items
 run_permissions_walkthrough
+
+if [ "$GUI_SETUP" = 1 ]; then
+  [ -t 0 ] || fail "Run scripts/gui/setup.py --guide in a desktop terminal."
+  bash "$REPO_ROOT/scripts/install-peekaboo.sh"
+  printf 'Finish Peekaboo permissions, then press Return for guided app setup. '
+  read -r _answer
+  python3 "$REPO_ROOT/scripts/gui/setup.py" --guide
+fi
 
 log "Done. scripts/audit.sh reports anything on this machine the repo does not declare."

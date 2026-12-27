@@ -1,0 +1,15 @@
+{
+  "openin": {
+    "Show menu bar icon": true,
+    "Disable tips": false,
+    "Reduce animation": false
+  },
+  "orbstack": {
+    "Show in menu bar": true,
+    "Hold ⌘Q to quit": false,
+    "Automatically download updates": false
+  },
+  "ollama-app": {
+    "Auto-download updates": true
+  }
+}

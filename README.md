@@ -28,7 +28,7 @@ The goal is a single source of truth for a macOS setup: Determinate provides the
 | `/etc/hosts` blocklist | `nix-darwin` | Managed block via activation script |
 | macOS defaults / launchd | `nix-darwin` | System preferences and agents |
 
-For desktop automation, see [Drive GROT from AVA](docs/grot.md).
+See [Drive GROT from AVA](docs/grot.md) and [First-run app setup](docs/gui-setup.md).
 
 ## Current Bootstrap Command
 
